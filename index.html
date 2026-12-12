@@ -45,6 +45,17 @@ dialog{background:#071411f5;border-radius:22px;width:min(94vw,400px);padding:24p
 #choices label.clip:after{content:'▶ 视频';position:absolute;bottom:4px;left:4px;color:white;background:#000b;font:11px system-ui;padding:2px 5px;border-radius:8px;pointer-events:none}
 #playHint{margin:4px 0 8px}
 #light{max-width:96vw;padding:16px}
+#jukebox{position:fixed;z-index:4;top:calc(86px + env(safe-area-inset-top));right:3.4vw;width:min(368px,93vw);max-height:calc(100dvh - 100px - env(safe-area-inset-top));overflow:auto;border:1px solid #ffe39f45;border-radius:22px;padding:17px;background:#071411f5;backdrop-filter:blur(22px);box-shadow:0 14px 54px #0006}
+#jukebox h2{margin:5px 0 16px;font-size:21px}
+#jukebox button{font-size:13px;padding:0 13px}
+#jukebox select{margin:0 0 12px;text-overflow:ellipsis}
+#jukebox p{margin:9px 0 0;line-height:1.55}
+#jukebox a{color:inherit}
+#embed iframe{border:none;display:block;width:100%;height:175px;border-radius:13px}
+#collapse{float:right;min-height:34px}
+#playlistOpen{max-width:100%;overflow:hidden;display:block;text-overflow:ellipsis}
+#songActions{display:flex;justify-content:space-between;gap:4px}
+@media(max-width:760px),(max-height:520px){#jukebox{top:calc(60px + env(safe-area-inset-top));max-height:calc(100dvh - 72px - env(safe-area-inset-top));padding:13px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body><canvas class="layer" id="stage"></canvas><canvas class="layer" id="gl"></canvas><canvas class="layer" id="fx"></canvas>
@@ -52,6 +63,13 @@ dialog{background:#071411f5;border-radius:22px;width:min(94vw,400px);padding:24p
 <div id="hud">
 <header><small id="recipient">NOËL · 2026</small><button id="title" title="编辑祝福语">Merry Christmas</button></header>
 <div id="tools"><button id="hand"><span>开启手势</span></button><button id="upload"><span>上传照片或视频</span></button><button class="round" id="music" title="开启音乐"></button><button class="round" id="prefs" title="设置"></button></div>
+<section id="jukebox" aria-label="圣诞歌单" hidden>
+<button id="collapse">收起</button><h2>♫　圣诞歌单</h2>
+<select id="songs" aria-label="选择圣诞歌曲"></select>
+<div id="songActions"><button id="backSong">上一首</button><button id="toggleSong" class="on">播放</button><button id="track">下一首</button></div>
+<div id="onlineSong" hidden><p id="embedNote">点播放器内的 ▶ 试听，时长由平台决定。<a id="apple" target="_blank" rel="noreferrer">在 Apple Music 打开 ↗</a></p><div id="embed"></div></div>
+<p id="musicInfo">器乐版可离线循环播放。</p>
+</section>
 <div id="hint">拖动旋转　·　滚动缩放　·　双击聚散</div>
 <nav><button id="tree" class="on">聚合</button><button id="cloud">散开</button><button id="fire">放烟花</button></nav>
 <footer><button id="quickShare">✧　生成专属分享链接</button>　<button id="help">ⓘ　玩法与关于</button></footer>
@@ -63,7 +81,7 @@ dialog{background:#071411f5;border-radius:22px;width:min(94vw,400px);padding:24p
 <label id="wishLabel">祝福语<input id="wish" maxlength="24" placeholder="Merry Christmas"></label>
 <label>主题<select id="theme"></select></label>
 <label>画质<select id="quality"><option>流畅</option><option>均衡</option><option>高清</option></select></label>
-<button id="track">切歌 · 平安夜</button><button id="spin">暂停自转</button><button id="intro">重播开场</button><button id="clear">清空相册</button><button id="about">玩法与关于</button><button id="shareOpen" class="on">生成专属分享链接</button></dialog>
+<button id="playlistOpen">圣诞歌单</button><button id="spin">暂停自转</button><button id="intro">重播开场</button><button id="clear">清空相册</button><button id="about">玩法与关于</button><button id="shareOpen" class="on">生成专属分享链接</button></dialog>
 <dialog id="guide"><button class="close">关闭</button><h2>星光圣诞树</h2><p>拖动旋转，滚轮或双指缩放。双击切换聚散，轻点撒星光。点击左上角编辑祝福。</p><p>握拳聚合，张掌散开。移手旋转，靠近放大。捏合放大照片，松开放下。视频放大后播放一次，松手继续播放，握拳关闭。依次伸出食中无名指、食中指、食指，每步保持半秒，倒数放烟花。</p><p>空格 自转　T 聚合　S 散开　F 烟花　G 看照片　M 音乐　H 清屏　D 调试　Esc 退出</p><p>照片和手势仅在本地处理。交互灵感来自 zwxll/galaxy-christmas-tree（抖音 Vvxxx1223）、Timo8848/gesture-Christmas_tree-3d_with_photo。视觉与技术思路参考 blackboxo/christmas-tree、fuguther/gesture-christmas-tree-2 和 wdaaaa/aurora-noel。</p></dialog>
 <dialog id="light"><img id="large" alt="相册照片"><video id="movie" playsinline controls preload="metadata" hidden></video><p id="playHint" role="status" hidden></p><button id="prev">上一张</button><button id="next">下一张</button><button id="remove">删除</button><button class="close">关闭</button></dialog>
 <dialog id="permission"><button class="close">关闭</button><h2>开启手势</h2><p id="reason"></p><section id="local">在网页所在目录打开终端，运行<input readonly value="python3 -m http.server 8080 --bind 127.0.0.1" id="command"><button id="copy">复制命令</button><button id="visit">打开本地网页</button></section><button id="retry">重试</button></dialog>
@@ -391,6 +409,9 @@ function layout(){
 const player=$('movie'),hint=$('playHint')
 let movieURL=null
 function duckMusic(playing){
+ if(playing&&$('embed').childElementCount){
+  stopPreview();$('jukebox').hidden=true
+ }
  if(master)master.gain.value=playing||muted?0:1
 }
 function stopMovie(){
@@ -431,7 +452,51 @@ for(let [id,d] of [['prev',-1],['next',1]])click(id,()=>focusPhoto(photos[(photo
 
 // Music and effects
 let audio,master,muted=true,song=0,note=0
-const scores=['7974--7974--qqe---tt7---9974--7974--9974--7974--qqrqe-t---t7-474-5250--','444-444-47924---555554444422427-444-444-47924---5555544477520---']
+// Keep the original numeric IDs for shared cards. Pop tracks use their catalog ID.
+const carols=[
+ ['平安夜',410,'7974--7974--qqe---tt7---9974--7974--9974--7974--qqrqe-t---t7-474-5250--','05705070'],
+ ['铃儿响叮当',295,'444-444-47924---555554444422427-444-444-47924---5555544477520---','0005507700055070'],
+ ['祝你圣诞快乐',240,'l-0-020ba-a-2-2420b-l-4-45420a-l-la2b0---','05705070'],
+ ['欢乐颂',320,'445779754420022-445779754420200-2240245420245420202-445779754420200-','0707070007070700'],
+ ['普世欢腾',300,'t-e97542 0--77-99-ee-t--ttee9997775544 2-000-'.replaceAll(' ',''),'07000570'],
+ ['装饰大厅',250,'7-5420240-2452420b0--7-5420240-2452420b0--2-4542474-5797-45 7-5420240-9975420---'.replaceAll(' ',''),'0070007005700070'],
+ ['圣诞树',365,'0-555-677-777-9h-h-9-79-7-555---0-555-677-777-9h-h-9-79-7-555---','55500555'],
+ ['友谊地久天长',365,'l-0--020420-04202--47---7-4--402420-aall0----','00507050']
+]
+const hits=[
+ ['华语与亚洲','圣诞结','陈奕迅',542922100],
+ ['华语与亚洲','Lonely Christmas','陈奕迅',667921839],
+ ['华语与亚洲','圣诞夜惊魂','五月天',183922187],
+ ['华语与亚洲','The First Snow','EXO',854908536],
+ ['华语与亚洲','Merry Christmas Mr. Lawrence','坂本龙一',1488023163],
+ ['流行圣诞','Last Christmas','Wham!',282658482],
+ ['流行圣诞','All I Want for Christmas Is You','Mariah Carey',585972803],
+ ['流行圣诞','Santa Tell Me','Ariana Grande',1444319982],
+ ['流行圣诞','Snowman','Sia',1440098017],
+ ['流行圣诞','Mistletoe','Justin Bieber',1440640717],
+ ['流行圣诞','Christmas Tree Farm','Taylor Swift',1490369895],
+ ['流行圣诞','Underneath the Tree','Kelly Clarkson',720861445],
+ ['流行圣诞','Under The Mistletoe','Kelly Clarkson & Brett Eldredge',1537015680],
+ ['流行圣诞','Christmas (Baby Please Come Home)','Mariah Carey',585972807],
+ ['复古经典','Jingle Bell Rock','Bobby Helms',1358462132],
+ ['复古经典','Sleigh Ride','The Ronettes',336037282],
+ ['复古经典','Feliz Navidad','José Feliciano',255615879],
+ ['复古经典','Rockin’ Around the Christmas Tree','Brenda Lee',1444032015],
+ ['复古经典','It’s Beginning to Look a Lot Like Christmas','Michael Bublé',1831874211],
+ ['复古经典','The Christmas Song','Nat King Cole',1435551062],
+ ['复古经典','A Holly Jolly Christmas','Burl Ives',1444213351],
+ ['复古经典','It’s the Most Wonderful Time of the Year','Andy Williams',171434594]
+]
+const tracks=new Map(),groups=new Map()
+function addTrack(group,id,label){
+ if(!groups.has(group)){
+  const el=document.createElement('optgroup');el.label=group;groups.set(group,el);$('songs').append(el)
+ }
+ tracks.set(id,label);groups.get(group).append(new Option(label,id))
+}
+carols.forEach(([name],i)=>addTrack('离线器乐 · 循环播放',i,name))
+for(const [group,name,artist,id] of hits)addTrack(group+' · Apple Music',id,name+' — '+artist)
+let beatTimer
 function tone(n,len=.5,gain=.05,type='sine'){
  if(muted)return
  let t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain()
@@ -439,27 +504,83 @@ function tone(n,len=.5,gain=.05,type='sine'){
  o.connect(g).connect(master);o.start();o.stop(t+len+.05)
 }
 function beat(){
- if(!muted){
- let n=scores[song][note]
- if(n!='-'){let key=({e:11,t:12,q:14,r:17})[n]??Number(n);tone(key,1.4,.07,song?'triangle':'sine');tone(key+12,.8,.018)}
- if(note%4===0)tone([0,5,7,0][Math.floor(note/8)%4]-12,2,.045)
- note=(note+1)%scores[song].length
+ clearTimeout(beatTimer)
+ if(muted||!carols[song])return
+ const [,speed,score,bass]=carols[song]
+ const n=score[note]
+ if(n!=='-'){
+  const key=({e:11,t:12,q:14,r:17,a:-3,b:-1,l:-5,h:10})[n]??Number(n)
+  tone(key,1.3,.068,song%2?'triangle':'sine');tone(key+12,.76,.016)
  }
- setTimeout(beat,song?310:410)
+ if(note%4===0)tone(Number(bass[Math.floor(note/4)%bass.length])-12,1.65,.036)
+ note=(note+1)%score.length
+ beatTimer=setTimeout(beat,speed)
+}
+function syncMusic(){
+ const online=!carols[song],loaded=!!$('embed').childElementCount
+ $('songs').value=song
+ $('playlistOpen').textContent='圣诞歌单 · '+tracks.get(song)
+ $('onlineSong').hidden=!online
+ $('toggleSong').textContent=online?(loaded?'停止试听':'加载试听'):(muted?'播放':'暂停')
+ $('music').classList.toggle('on',loaded||!muted)
+ $('music').title='圣诞歌单 · '+tracks.get(song)
+ $('music').setAttribute('aria-label',$('music').title)
+ $('musicInfo').textContent=online?'试听需要联网，曲目按地区提供。播放视频会停止试听。想持续播放可选离线器乐。':'器乐版可离线循环播放。'
+ if(online)$('apple').href='https://music.apple.com/us/song/christmas/'+song
+}
+function stopPreview(){
+ $('embed').replaceChildren()
+ syncMusic()
+}
+function loadPreview(){
+ const frame=document.createElement('iframe')
+ frame.title=tracks.get(song);frame.referrerPolicy='no-referrer'
+ frame.allow='autoplay; encrypted-media; fullscreen'
+ frame.src='https://embed.music.apple.com/us/song/christmas/'+song+'?theme=dark'
+ $('embed').replaceChildren(frame);syncMusic()
 }
 function music(){
+ if(!carols[song]){
+  if($('embed').childElementCount)stopPreview()
+  else{$('jukebox').hidden=false;loadPreview()}
+  return
+ }
  try{
  if(!audio){
  audio=new AudioContext();master=audio.createGain()
- let filter=audio.createBiquadFilter(),delay=audio.createDelay(),g=audio.createGain()
+ const filter=audio.createBiquadFilter(),delay=audio.createDelay(),g=audio.createGain()
  filter.frequency.value=1700;delay.delayTime.value=.26;g.gain.value=.23
  master.connect(filter).connect(audio.destination);filter.connect(delay).connect(g).connect(audio.destination)
  }
  audio.resume().catch(()=>toast('请允许浏览器播放声音'));muted=!muted;master.gain.value=muted?0:1
- $('music').classList.toggle('on',!muted);$('music').title=muted?'开启音乐':'静音';$('music').setAttribute('aria-label',$('music').title)
+ beat();syncMusic()
  }catch{toast('此浏览器无法播放合成音乐')}
 }
-beat();click('music',music);click('track',()=>{song=1-song;note=0;$('track').textContent='切歌 · '+(song?'铃儿响叮当':'平安夜');if(muted)music()})
+function choose(id,play=true){
+ muted=true;clearTimeout(beatTimer);if(master)master.gain.value=0
+ song=tracks.has(id)?id:0;note=0;stopPreview()
+ if(play)music()
+}
+function openMusic(){
+ $('jukebox').hidden=false
+ if(!carols[song]&&!$('embed').childElementCount)loadPreview()
+}
+click('music',()=>{
+ if(!$('jukebox').hidden){$('jukebox').hidden=true;return}
+ openMusic();if(carols[song]&&muted)music()
+})
+click('playlistOpen',()=>{$('settings').close();openMusic()})
+click('collapse',()=>$('jukebox').hidden=true)
+click('toggleSong',music)
+$('songs').onchange=e=>choose(Number(e.target.value))
+for(const [id,delta] of [['backSong',-1],['track',1]])click(id,()=>{
+ const items=[...tracks.keys()]
+ choose(items[(items.indexOf(song)+delta+items.length)%items.length])
+})
+choose(gift?.song,false)
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('#jukebox,#music'))$('jukebox').hidden=true
+})
 const greeting='Merry Christmas'
 if(gift){
  $('wish').value=gift.message
@@ -467,7 +588,7 @@ if(gift){
  document.title=(gift.friend?'送给 '+gift.friend+' · ':'')+gift.message
  $('title').disabled=true;$('title').removeAttribute('title')
  $('theme').value=gift.theme;target=palette=CONFIG.themes[gift.theme];tint()
- song=gift.song;$('track').textContent='切歌 · '+(song?'铃儿响叮当':'平安夜')
+
  $('guide').querySelector('p').textContent='拖动旋转，滚轮或双指缩放。双击切换聚散，轻点撒星光。点放烟花，看看送给你的祝福。'
 }else try{$('wish').value=localStorage.noel||greeting}catch{$('wish').value=greeting}
 function updateWish(){$('title').textContent=$('wish').value.trim()||greeting}
@@ -537,6 +658,8 @@ for(let b of document.querySelectorAll('.close'))b.onclick=()=>b.parentElement.c
 click('prefs',()=>$('settings').showModal());click('title',()=>{$('settings').showModal();$('wish').select()})
 click('help',()=>$('guide').showModal());click('about',()=>$('guide').showModal())
 addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('jukebox').hidden){$('jukebox').hidden=true;return}
+ if(!$('jukebox').hidden&&e.target.closest('#jukebox')&&e.key!=='m')return
  if(e.key==='Escape'&&!document.querySelector('dialog[open]'))endShow()
  if(e.repeat||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey)return
  let f={' ':()=>$('spin').click(),t:()=>change(0),s:()=>change(1),x:()=>change(1),f:fire,g:()=>nearest(),m:music,h:()=>document.body.classList.toggle('clean'),d:()=>$('debug').hidden=!$('debug').hidden}[e.key.toLowerCase()]
@@ -584,7 +707,7 @@ if(!gift){
   if(busy||$('upload').disabled)return toast('正在处理照片或视频，请稍后再试')
   $('settings').close()
   $('message').value=$('title').textContent
-  $('styleInfo').textContent=$('theme').value+'　·　'+(song?'铃儿响叮当':'平安夜')+'（点击音乐播放）'
+  $('styleInfo').textContent=$('theme').value+'　·　'+tracks.get(song)+(carols[song]?'（循环器乐）':'（Apple Music 在线试听）')
   choices.replaceChildren()
   photos.forEach((photo,i)=>{
    const label=document.createElement('label'),box=document.createElement('input'),img=new Image()
