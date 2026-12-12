@@ -20,10 +20,10 @@ small{letter-spacing:4px;font:11px Georgia;letter-spacing:4px}small:before{conte
 nav,#toast,#hint{left:50%;transform:translateX(-50%)}nav{bottom:calc(33px + env(safe-area-inset-bottom));display:flex;background:#06110ed9;border:1px solid #fce2a545;padding:5px;border-radius:40px;backdrop-filter:blur(18px)}nav button{background:none;border:none;backdrop-filter:none;padding:0 22px}
 footer{bottom:40px;left:3.4vw}footer button{border:none;background:none;padding:0;opacity:.72;font-size:12px}#hint{bottom:calc(102px + env(safe-area-inset-bottom));font-size:12px;letter-spacing:2px;opacity:.72;white-space:nowrap}
 dialog{background:#071411f5;border-radius:22px;width:min(94vw,400px);padding:24px;line-height:1.8;max-height:88dvh}dialog::backdrop{background:#0008;backdrop-filter:blur(5px)}dialog button{margin:4px 2px;padding:0 12px}h2{margin:3px 0 20px;font:24px Georgia,serif}input,select{width:100%;margin:6px 0 15px}.close{float:right}p{color:#dedacc;font-size:13px}
-#light{width:fit-content;text-align:center;animation:zoom .32s}#large{display:block;max-width:80vw;max-height:62dvh;margin:auto auto 12px}@keyframes zoom{from{transform:scale(.7);opacity:0}}
+#light{width:fit-content;text-align:center;animation:zoom .32s}#movie{background:#000;min-width:min(65vw,300px)}#large,#movie{display:block;max-width:80vw;max-height:62dvh;margin:auto auto 12px}@keyframes zoom{from{transform:scale(.7);opacity:0}}
 #toast{width:max-content;pointer-events:none}#toast,#debug{background:#071411ed;border-radius:12px;padding:12px;top:18%;max-width:90vw;text-align:center}#debug{left:10px;top:32%;pointer-events:none}
 #album{isolation:isolate}#album img{position:absolute;left:0;top:0;transform-origin:center;object-fit:cover;background:#f7edd5;border:2px solid #dab978;padding:3px 3px 10px;filter:brightness(.93);box-shadow:0 4px 16px #0008;pointer-events:auto;cursor:zoom-in}
-#pip{bottom:110px;right:3vw;padding:0;border-radius:14px;overflow:hidden;width:200px}video,#bones{display:block;width:100%;transform:scaleX(-1)}#bones{position:absolute;top:0;height:100%}#pip button{position:absolute;right:0;top:0;padding:0 10px;min-height:32px;font-size:12px}#pip.fold{width:105px;min-height:34px}.fold video,.fold canvas{visibility:hidden;height:0}#dot{width:22px;height:22px;border:1px solid;border-radius:100%;transform:translate(-50%,-50%);box-shadow:0 0 12px;pointer-events:none}
+#pip{bottom:110px;right:3vw;padding:0;border-radius:14px;overflow:hidden;width:200px}#pip video,#bones{display:block;width:100%;transform:scaleX(-1)}#bones{position:absolute;top:0;height:100%}#pip button{position:absolute;right:0;top:0;padding:0 10px;min-height:32px;font-size:12px}#pip.fold{width:105px;min-height:34px}.fold video,.fold canvas{visibility:hidden;height:0}#dot{width:22px;height:22px;border:1px solid;border-radius:100%;transform:translate(-50%,-50%);box-shadow:0 0 12px;pointer-events:none}
 @media(max-width:760px),(max-height:520px){header,#tools{top:calc(12px + env(safe-area-inset-top))}#tools{gap:4px}#tools button{width:38px;min-height:38px;padding:0}#tools span,footer{display:none}#title{font-size:clamp(16px,4.6vw,22px);margin:0;min-height:32px}small{font-size:9px;letter-spacing:2px}nav{bottom:calc(12px + env(safe-area-inset-bottom))}nav button{padding:0 13px;font-size:13px;gap:5px}#hint{bottom:calc(78px + env(safe-area-inset-bottom));font-size:10px}#pip{width:128px;bottom:102px}#settings{margin:auto auto 0;width:100%;border-radius:22px 22px 0 0}}
 @media(max-height:520px){#hint{display:none}nav{bottom:4px;transform:translateX(-50%) scale(.85)}}
 #share{width:min(94vw,460px)}
@@ -39,30 +39,33 @@ dialog{background:#071411f5;border-radius:22px;width:min(94vw,400px);padding:24p
 #share a{color:inherit;margin-right:16px}
 #share button:disabled{opacity:.6;cursor:wait}
 #recipient{letter-spacing:1px;overflow-wrap:anywhere}
-.gift #upload,.gift #remove,.gift #clear,.gift #shareOpen,.gift #quickShare,.gift #wishLabel{display:none}
+.gift .authorTip,.gift #upload,.gift #remove,.gift #clear,.gift #shareOpen,.gift #quickShare,.gift #wishLabel{display:none}
 .gift #title{cursor:default}
 @media(max-width:760px){#share{padding:16px}#share h2{font-size:20px}}
+#choices label.clip:after{content:'▶ 视频';position:absolute;bottom:4px;left:4px;color:white;background:#000b;font:11px system-ui;padding:2px 5px;border-radius:8px;pointer-events:none}
+#playHint{margin:4px 0 8px}
+#light{max-width:96vw;padding:16px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body><canvas class="layer" id="stage"></canvas><canvas class="layer" id="gl"></canvas><canvas class="layer" id="fx"></canvas>
 <div id="album"></div>
 <div id="hud">
 <header><small id="recipient">NOËL · 2026</small><button id="title" title="编辑祝福语">Merry Christmas</button></header>
-<div id="tools"><button id="hand"><span>开启手势</span></button><button id="upload"><span>上传照片</span></button><button class="round" id="music" title="开启音乐"></button><button class="round" id="prefs" title="设置"></button></div>
+<div id="tools"><button id="hand"><span>开启手势</span></button><button id="upload"><span>上传照片或视频</span></button><button class="round" id="music" title="开启音乐"></button><button class="round" id="prefs" title="设置"></button></div>
 <div id="hint">拖动旋转　·　滚动缩放　·　双击聚散</div>
 <nav><button id="tree" class="on">聚合</button><button id="cloud">散开</button><button id="fire">放烟花</button></nav>
 <footer><button id="quickShare">✧　生成专属分享链接</button>　<button id="help">ⓘ　玩法与关于</button></footer>
 <div id="pip" hidden><video muted playsinline></video><canvas id="bones"></canvas><button id="fold">镜头 −</button></div><div id="dot" hidden></div>
 <pre id="debug" hidden></pre><div id="toast" role="status" hidden></div>
 </div>
-<input id="files" type="file" accept="image/*" multiple hidden>
-<dialog id="settings"><button class="close">关闭</button><h2>圣诞树设置</h2>
+<input id="files" type="file" accept="image/*,video/mp4,video/quicktime,.mp4,.mov,.m4v" multiple hidden>
+<dialog id="settings"><button class="close">关闭</button><h2>圣诞树设置</h2><p class="authorTip">支持照片、MP4 和 Live Photo 配套的 MOV 文件。树上显示第一帧，放大自动播放一次。</p>
 <label id="wishLabel">祝福语<input id="wish" maxlength="24" placeholder="Merry Christmas"></label>
 <label>主题<select id="theme"></select></label>
 <label>画质<select id="quality"><option>流畅</option><option>均衡</option><option>高清</option></select></label>
 <button id="track">切歌 · 平安夜</button><button id="spin">暂停自转</button><button id="intro">重播开场</button><button id="clear">清空相册</button><button id="about">玩法与关于</button><button id="shareOpen" class="on">生成专属分享链接</button></dialog>
-<dialog id="guide"><button class="close">关闭</button><h2>星光圣诞树</h2><p>拖动旋转，滚轮或双指缩放。双击切换聚散，轻点撒星光。点击左上角编辑祝福。</p><p>握拳聚合，张掌散开。移手旋转，靠近放大。捏合拇指和食指抓取照片，松开放下。依次伸出食中无名指、食中指、食指，每步保持半秒，倒数放烟花。</p><p>空格 自转　T 聚合　S 散开　F 烟花　G 看照片　M 音乐　H 清屏　D 调试　Esc 退出</p><p>照片和手势仅在本地处理。交互灵感来自 zwxll/galaxy-christmas-tree（抖音 Vvxxx1223）、Timo8848/gesture-Christmas_tree-3d_with_photo。视觉与技术思路参考 blackboxo/christmas-tree、fuguther/gesture-christmas-tree-2 和 wdaaaa/aurora-noel。</p></dialog>
-<dialog id="light"><img id="large" alt="相册照片"><button id="prev">上一张</button><button id="next">下一张</button><button id="remove">删除</button><button class="close">关闭</button></dialog>
+<dialog id="guide"><button class="close">关闭</button><h2>星光圣诞树</h2><p>拖动旋转，滚轮或双指缩放。双击切换聚散，轻点撒星光。点击左上角编辑祝福。</p><p>握拳聚合，张掌散开。移手旋转，靠近放大。捏合放大照片，松开放下。视频放大后播放一次，松手继续播放，握拳关闭。依次伸出食中无名指、食中指、食指，每步保持半秒，倒数放烟花。</p><p>空格 自转　T 聚合　S 散开　F 烟花　G 看照片　M 音乐　H 清屏　D 调试　Esc 退出</p><p>照片和手势仅在本地处理。交互灵感来自 zwxll/galaxy-christmas-tree（抖音 Vvxxx1223）、Timo8848/gesture-Christmas_tree-3d_with_photo。视觉与技术思路参考 blackboxo/christmas-tree、fuguther/gesture-christmas-tree-2 和 wdaaaa/aurora-noel。</p></dialog>
+<dialog id="light"><img id="large" alt="相册照片"><video id="movie" playsinline controls preload="metadata" hidden></video><p id="playHint" role="status" hidden></p><button id="prev">上一张</button><button id="next">下一张</button><button id="remove">删除</button><button class="close">关闭</button></dialog>
 <dialog id="permission"><button class="close">关闭</button><h2>开启手势</h2><p id="reason"></p><section id="local">在网页所在目录打开终端，运行<input readonly value="python3 -m http.server 8080 --bind 127.0.0.1" id="command"><button id="copy">复制命令</button><button id="visit">打开本地网页</button></section><button id="retry">重试</button></dialog>
 <dialog id="share" aria-labelledby="shareTitle">
 <button class="close">关闭</button><h2 id="shareTitle">生成专属分享链接</h2>
@@ -71,12 +74,12 @@ dialog{background:#071411f5;border-radius:22px;width:min(94vw,400px);padding:24p
 <p id="styleInfo"></p>
 <div id="selectBar"><button id="selectAll">全选</button><button id="selectNone">全不选</button> <span id="amount"></span></div>
 <div id="choices"></div>
-<p id="privacy">仅打包勾选的照片。收到文件的人可以保存和转发照片，请确认后再分享。</p>
+<p id="privacy">仅打包勾选的内容。收到文件的人可以保存和转发内容，请确认后再分享。</p>
 <div id="online">
-<p>祝福和所选照片会在本机加密后存入 GitHub 公开仓库。链接长期有效，任何拿到完整链接的人都能查看。请勿分享敏感照片。</p>
+<p>祝福和所选照片、视频会在本机加密后存入 GitHub 公开仓库。链接长期有效，任何拿到完整链接的人都能查看。请勿分享敏感内容。</p>
 <button id="publish" class="on">加密并生成专属链接</button>
 </div>
-<p id="launch">要生成链接，请双击同目录的「启动专属分享.command」，在打开的制作页选择照片。此处也可以下载独立文件。</p>
+<p id="launch">要生成链接，请双击同目录的「启动专属分享.command」，在打开的制作页选择照片或视频。此处也可以下载独立文件。</p>
 <div id="delivery" hidden><input id="url" readonly aria-label="完整分享链接"><button id="copyUrl">复制链接</button><a id="visitGift" target="_blank" rel="noopener noreferrer">打开验收 ↗</a></div>
 <button id="export">生成并下载 HTML</button>
 <p id="result" role="status"></p>
@@ -99,6 +102,8 @@ async function readCard(){
  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(5,17)},key,data.slice(17))
  const card=JSON.parse(new TextDecoder().decode(plain))
  if(!Array.isArray(card.images)||card.images.length>24||!card.images.every(x=>/^data:image\/jpeg;base64,/.test(x)))throw Error('invalid')
+ if(card.clips&&(!Array.isArray(card.clips)||card.clips.length>card.images.length||
+    !card.clips.every(x=>x===null||/^data:video\/(mp4|quicktime);base64,/.test(x))))throw Error('invalid')
  return card
 }
 let gift=JSON.parse(document.getElementById('giftData').textContent)
@@ -295,13 +300,21 @@ function write(method,data){
 function attach(record){
  if(photos.some(p=>p.id===record.id))return
  const img=new Image(),url=URL.createObjectURL(record.blob)
- img.src=url;img.alt='圣诞照片';img.draggable=false
- let p={img,url,blob:record.blob,id:record.id};img.onclick=()=>focusPhoto(p);photos.push(p);$('album').append(img)
+ img.src=url;img.alt='圣诞照片';img.draggable=false;img.style.visibility='hidden'
+ if(record.clip){img.alt='视频封面';img.title='点击播放视频'}
+ let p={img,url,blob:record.blob,clip:record.clip,id:record.id};img.onclick=()=>focusPhoto(p);photos.push(p);$('album').append(img)
 }
 if(gift){
  gift.images.forEach((src,id)=>{
   const bytes=Uint8Array.from(atob(src.split(',')[1]),ch=>ch.charCodeAt(0))
-  attach({id,blob:new Blob([bytes],{type:'image/jpeg'})})
+  const movieSrc=gift.clips?.[id]
+  let clip
+  if(movieSrc){
+   const base=atob(movieSrc.split(',')[1]),raw=new Uint8Array(base.length)
+   for(let i=0;i<raw.length;i++)raw[i]=base.charCodeAt(i)
+   clip=new Blob([raw],{type:movieSrc.slice(5,movieSrc.indexOf(';'))})
+  }
+  attach({id,blob:new Blob([bytes],{type:'image/jpeg'}),clip})
  })
 }else try{
  let req=indexedDB.open('LuxeChristmasTreeDB',1)
@@ -309,7 +322,37 @@ if(gift){
  req.onerror=temporary
  req.onsuccess=()=>{db=req.result;let read=db.transaction('photos').objectStore('photos').getAll();read.onsuccess=()=>read.result.forEach(attach);read.onerror=temporary}
 }catch{temporary()}
+function saveMedia(blob,clip){
+ const record={id:Date.now()+'-'+rand(),blob,clip,createdAt:Date.now()}
+ attach(record);write('put',record)
+}
+const isMovie=file=>file.type.startsWith('video/')||/\.(mp4|mov|m4v)$/i.test(file.name)
+async function importMovie(file){
+ let clip=file.slice(0,file.size,/\.mov$/i.test(file.name)||file.type==='video/quicktime'?'video/quicktime':'video/mp4')
+ if(publisherToken){
+  if(file.size>256*1024**2)throw Error('视频超过 256 MB，请先缩小文件。')
+  const response=await fetch('/video',{method:'POST',headers:{'X-Noel':publisherToken},body:file})
+  if(!response.ok)throw Error('视频转换失败，请检查 MP4 或 Live Photo 配套 MOV 文件。')
+  clip=await response.blob()
+ }
+ const v=document.createElement('video'),url=URL.createObjectURL(clip)
+ let timer
+ try{
+  v.muted=true;v.playsInline=true;v.preload='auto'
+  await new Promise((resolve,reject)=>{
+   timer=setTimeout(reject,15000);v.onloadeddata=resolve;v.onerror=reject;v.src=url
+  })
+  const canvas=document.createElement('canvas'),ratio=min(1,960/max(v.videoWidth,v.videoHeight))
+  canvas.width=max(1,Math.round(v.videoWidth*ratio));canvas.height=max(1,Math.round(v.videoHeight*ratio))
+  canvas.getContext('2d').drawImage(v,0,0,canvas.width,canvas.height)
+  const poster=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.88))
+  if(!poster)throw Error()
+  saveMedia(poster,clip)
+ }catch{throw Error('无法提取视频首帧，请用本机分享服务导入 MOV，或选择 H.264 MP4。')}
+ finally{clearTimeout(timer);v.onloadeddata=v.onerror=null;v.removeAttribute('src');v.load();URL.revokeObjectURL(url)}
+}
 async function upload(file){
+ if(isMovie(file))return importMovie(file)
  let image
  try{image=await createImageBitmap(file,{imageOrientation:'from-image'})}
  catch{image=new Image();image.src=URL.createObjectURL(file);try{await image.decode()}finally{URL.revokeObjectURL(image.src)}}
@@ -318,15 +361,21 @@ async function upload(file){
  c.getContext('2d',{colorSpace:'srgb'}).drawImage(image,0,0,c.width,c.height);image.close?.()
  let blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.85))
  if(!blob)throw Error()
- let record={id:Date.now()+'-'+rand(),blob,createdAt:Date.now()};attach(record);write('put',record)
+ saveMedia(blob)
 }
 click('upload',()=>$('files').click())
 $('files').onchange=async e=>{
  $('upload').disabled=true
+ let failures=[],videos=0
  for(let file of e.target.files){
- if(photos.length>=24){toast('最多保留 24 张照片');break}
- try{await upload(file)}catch{toast('无法读取 '+file.name+'，请尝试 JPEG 或 PNG')}
+ if(photos.length>=24){failures.push('最多保留 24 项');break}
+ try{
+  if(isMovie(file))toast('正在本机处理视频并提取首帧…',300000)
+  await upload(file);if(isMovie(file))videos++
+ }catch(err){failures.push(isMovie(file)?err.message:'无法读取 '+file.name+'，请检查照片格式。')}
  }
+ if(failures.length)toast(failures.join(' '),6500)
+ else if(videos)toast('已添加 '+videos+' 段视频，点击静帧可播放')
  e.target.value='';$('upload').disabled=false
 }
 function layout(){
@@ -336,14 +385,48 @@ function layout(){
  let [x,v,k]=project(u*r*sin(a)+morph*R*sin(b),u*(y*cos(pitch)-z*sin(pitch))+morph*R*.78*cos(b),u*(z*cos(pitch)+y*sin(pitch))+morph*2*sin(b*2))
  let size=max(29,k*(1.35+morph*min(1.3,12/photos.length)))
  p.dist=hypot(x-w/2,v-h/2)
- Object.assign(p.img.style,{width:size+'px',height:size*1.25+'px',transform:'translate('+x+'px,'+v+'px) translate(-50%,-50%) rotate('+sin(i*3+time*.4)*6+'deg)',opacity:1-u*clamp(-z*.2,0,.7),zIndex:String(Math.round(k*10))})
+ Object.assign(p.img.style,{visibility:'visible',width:size+'px',height:size*1.25+'px',transform:'translate('+x+'px,'+v+'px) translate(-50%,-50%) rotate('+sin(i*3+time*.4)*6+'deg)',opacity:1-u*clamp(-z*.2,0,.7),zIndex:String(Math.round(k*10))})
  })
 }
-function focusPhoto(p){current=p;$('large').src=p.url;$('light').showModal()}
-function nearest(x=w/2,y=h/2){if(!photos.length){spark(x,y);toast('上传照片后，捏合即可放大查看');return}focusPhoto(photos.reduce((a,b)=>a.dist<b.dist?a:b))}
+const player=$('movie'),hint=$('playHint')
+let movieURL=null
+function duckMusic(playing){
+ if(master)master.gain.value=playing||muted?0:1
+}
+function stopMovie(){
+ if(!movieURL)return
+ const previous=movieURL;movieURL=null
+ player.pause();player.removeAttribute('src');player.removeAttribute('poster');player.load()
+ URL.revokeObjectURL(previous);duckMusic(false)
+ player.hidden=hint.hidden=true
+}
+$('light').addEventListener('close',()=>{if(!$('light').open)stopMovie()})
+player.onplaying=()=>{if(movieURL){duckMusic(true);hint.hidden=!player.muted;hint.textContent='正在静音播放，可点播放器的音量图标开启声音。'}}
+player.onvolumechange=()=>{if(!player.muted)hint.hidden=true}
+player.onpause=player.onended=()=>duckMusic(false)
+player.onerror=()=>{if(movieURL){duckMusic(false);hint.hidden=false;hint.textContent='此浏览器无法播放，请尝试 Safari 或 Chrome。'}}
+function focusPhoto(p){
+ stopMovie();current=p
+ $('large').hidden=!!p.clip
+ if(!p.clip)$('large').src=p.url
+ if(!$('light').open)$('light').showModal()
+ if(!p.clip)return
+ const url=movieURL=URL.createObjectURL(p.clip)
+ player.hidden=false;player.poster=p.url;player.loop=false;player.muted=false
+ player.src=url
+ // A camera pinch does not count as a browser click. Try sound first.
+ player.play().catch(async err=>{
+  if(movieURL!==url||err.name!=='NotAllowedError')return
+  player.muted=true
+  try{await player.play()}catch{
+   if(movieURL===url){hint.hidden=false;hint.textContent='浏览器限制自动播放，请点播放按钮。'}
+  }
+ })
+}
+function nearest(x=w/2,y=h/2){if(!photos.length){spark(x,y);toast('上传照片或视频后，捏合即可放大查看');return}focusPhoto(photos.reduce((a,b)=>a.dist<b.dist?a:b))}
 function drop(p){p.img.remove();URL.revokeObjectURL(p.url);photos.splice(photos.indexOf(p),1)}
 click('remove',()=>{write('delete',current.id);drop(current);$('light').close()})
-click('clear',()=>{if(confirm('清空本地相册中的全部照片？')){write('clear');photos.slice().forEach(drop)}})
+click('clear',()=>{if(confirm('清空本地相册中的所有照片和视频？')){write('clear');photos.slice().forEach(drop)}})
 for(let [id,d] of [['prev',-1],['next',1]])click(id,()=>focusPhoto(photos[(photos.indexOf(current)+d+photos.length)%photos.length]))
 
 // Music and effects
@@ -492,12 +575,13 @@ if(!gift){
   outputUrl=null
   $('delivery').hidden=true;$('url').value='';$('copyUrl').textContent='复制链接'
   $('links').hidden=true;$('result').textContent=''
-  const count=choices.querySelectorAll(':checked').length
-  $('amount').textContent='已选 '+count+' / '+choices.childElementCount+' 张'
-  $('export').textContent='生成并下载 HTML · '+count+' 张照片'
+  const checked=[...choices.querySelectorAll(':checked')],count=checked.length
+  const size=checked.reduce((n,box)=>n+box.photo.blob.size+(box.photo.clip?.size||0),0)
+  $('amount').textContent='已选 '+count+' / '+choices.childElementCount+' 项 · 约 '+(size*4/3/1024**2).toFixed(1)+' MB'
+  $('export').textContent='生成并下载 HTML · '+count+' 项'
  }
  function openShare(){
-  if(busy||$('upload').disabled)return toast('正在处理照片，请稍后再试')
+  if(busy||$('upload').disabled)return toast('正在处理照片或视频，请稍后再试')
   $('settings').close()
   $('message').value=$('title').textContent
   $('styleInfo').textContent=$('theme').value+'　·　'+(song?'铃儿响叮当':'平安夜')+'（点击音乐播放）'
@@ -505,11 +589,12 @@ if(!gift){
   photos.forEach((photo,i)=>{
    const label=document.createElement('label'),box=document.createElement('input'),img=new Image()
    box.type='checkbox';box.setAttribute('aria-label','照片 '+(i+1));box.photo=photo
+   if(photo.clip){label.className='clip';box.setAttribute('aria-label','视频 '+(i+1))}
    img.src=photo.url;img.alt=''
    label.append(box,img);choices.append(label)
   })
   $('selectBar').hidden=!photos.length
-  $('privacy').textContent=photos.length?'仅打包勾选的照片。收件人能保存和转发照片，请确认后再分享。':'可以直接分享祝福，也可以先关闭此窗口，上传照片后再来选择。'
+  $('privacy').textContent=photos.length?'仅打包勾选的内容。视频会包含完整画面与原声，请确认后再分享。':'可以直接分享祝福，也可以先关闭此窗口，上传照片或视频后再来选择。'
   invalidate();dialog.showModal();dialog.scrollTop=0
  }
  click('quickShare',openShare);click('shareOpen',openShare)
@@ -537,7 +622,14 @@ if(!gift){
   for(const el of dialog.querySelectorAll('input,button'))el.disabled=true
   try{
    $('result').textContent='正在本机打包…'
-   for(const box of selected)data.images.push(await encode(box.photo.blob))
+   if(online&&selected.reduce((n,b)=>n+b.photo.blob.size+(b.photo.clip?.size||0),0)>12*1024**2){
+    $('result').textContent='分享链接加密包上限为 16 MB，请减少视频或改用 HTML 文件。';return
+   }
+   data.clips=[]
+   for(const {photo} of selected){
+    data.images.push(await encode(photo.blob))
+    data.clips.push(photo.clip?await encode(photo.clip):null)
+   }
    if(online){
     if(!publisherToken)throw Error('local')
     $('result').textContent='正在加密并发布，请保持窗口打开…'
@@ -545,7 +637,7 @@ if(!gift){
     const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt'])
     const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(data)))
     const body=new Blob(['NOEL1',iv,encrypted])
-    if(body.size>16*1024**2){$('result').textContent='加密后超过 16 MB，请减少照片数量。';return}
+    if(body.size>16*1024**2){$('result').textContent='加密后超过 16 MB，请减少照片或视频数量。';return}
     const response=await fetch('/publish',{method:'POST',headers:{'X-Noel':publisherToken},body})
     if(!response.ok)throw Error('publish')
     const url=(await response.text())+'.'+alphabet(raw)
@@ -562,19 +654,19 @@ if(!gift){
    $('preview').href=$('again').href=outputUrl
    $('again').download='圣诞树-'+(data.friend.replace(/[^\p{L}\p{N}_-]/gu,'')||'专属祝福')+'.html'
    $('links').hidden=false
-   $('result').textContent='已生成 '+Math.ceil(file.size/1024)+' KB，含 '+selected.length+' 张照片。把下载的 HTML 文件发给朋友，用浏览器打开即可。预览仅在本机有效。'
+   $('result').textContent='已生成 '+Math.ceil(file.size/1024)+' KB，含 '+selected.length+' 项内容。把下载的 HTML 文件发给朋友，用浏览器打开即可。预览仅在本机有效。'
    $('again').click()
    $('links').scrollIntoView({block:'nearest'})
-  }catch(err){console.warn(err);$('result').textContent=online?'发布失败，请检查本机分享服务、GitHub 登录状态和网络后重试。':'生成失败，请减少照片数量后重试。'}
+  }catch(err){console.warn(err);$('result').textContent=online?'发布失败，请检查本机分享服务、GitHub 登录状态和网络后重试。':'生成失败，请减少照片或视频数量后重试。'}
   finally{busy=false;for(const el of dialog.querySelectorAll('input,button'))el.disabled=false}
  }
 }
 // Local hand tracking
-const G=CONFIG.gesture,video=document.querySelector('video'),bones=$('bones'),pen=bones.getContext('2d')
+const G=CONFIG.gesture,video=document.querySelector('#pip video'),bones=$('bones'),pen=bones.getContext('2d')
 let countdownTimer,tracker,stream,active=false,lastScan=0,lastVideo=-1,pose='',held=0,nextDigit=3,deadline=0,grab=false,modeAt=0,pinchAt=0,stats='',digits=[0,0,0,0],missing=0
 function resetHand(){
  handPos=null;held=0;pose='';$('dot').hidden=true;nextDigit=3;digits.fill(0)
- if(grab)$('light').close();grab=false
+ if(grab&&!movieURL)$('light').close();grab=false
 }
 function stop(){
  clearTimeout(countdownTimer);countdownTimer=null;active=false;stream?.getTracks().forEach(t=>t.stop());video.srcObject=null;tracker?.close();tracker=null;resetHand()
@@ -639,7 +731,7 @@ function recognize(l,now){
  $('fold').textContent=type+($('pip').classList.contains('fold')?' ＋':' −')
  if(type===pose)held++;else{pose=type;held=1}
  if(now>deadline)nextDigit=3
- if(grab&&(pin>G.exit||type==='握拳')){$('light').close();grab=false}
+ if(grab&&(pin>G.exit||type==='握拳')){if(!movieURL||type==='握拳')$('light').close();grab=false}
  let a=1-l[9].x,b=l[9].y
  if(handPos&&!grab){
  let dx=(a-handPos.a)*.35,dy=(b-handPos.b)*.35,dz=(palm-handPos.palm)*.2
@@ -653,7 +745,7 @@ function recognize(l,now){
  let to=Number(type==='张掌');if(mode!==to){change(to);modeAt=now+G.modeLock}
  nextDigit=3
  }
- if(held>=G.count&&type==='捏合'&&!grab&&now>pinchAt){nearest(x*w,y*h);grab=true;pinchAt=now+G.pinchLock;nextDigit=3}
+ if(held>=G.count&&type==='捏合'&&!grab&&now>pinchAt&&!$('light').open){nearest(x*w,y*h);grab=true;pinchAt=now+G.pinchLock;nextDigit=3}
  if(held===G.count&&now>lock&&Number(type)===nextDigit){
  countText=sample(type);countTime=time;tone(16-nextDigit);deadline=now+G.step
  if(--nextDigit===0){nextDigit=3;countdownTimer=setTimeout(()=>{countdownTimer=null;if(active)fire()},650)}
