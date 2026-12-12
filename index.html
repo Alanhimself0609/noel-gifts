@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030a07"><title>Noël · 星光圣诞树</title>
+<!-- Original implementation. Interaction inspiration: zwxll/galaxy-christmas-tree (Vvxxx1223),
+Timo8848/gesture-Christmas_tree-3d_with_photo, blackboxo/christmas-tree, fuguther/gesture-christmas-tree-2, wdaaaa/aurora-noel. -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030a07;color:var(--gold,#ffe39f);font:14px system-ui;overflow:hidden;overscroll-behavior:none}
+body:before,.layer,#album{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}body:before{content:'';background:radial-gradient(ellipse at 50% 53%,var(--mist,#093427),transparent 68%);opacity:.68}
+#stage{pointer-events:auto;touch-action:none;cursor:grab}#stage:active{cursor:grabbing}
+button,select,input,dialog,#pip{font:inherit;color:inherit;background:#081411d9;border:1px solid color-mix(in srgb,currentColor 23%,transparent);border-radius:32px;padding:0 16px;min-height:44px;backdrop-filter:blur(16px)}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:.25s;white-space:nowrap}
+button:hover,button.on{background:var(--gold);color:#15211a}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55}
+[hidden],.clean #hud{display:none!important}
+header,nav,footer,#tools,#pip,#toast,#debug,#dot,#hint{position:fixed}
+header,#tools{top:calc(30px + env(safe-area-inset-top))}header{left:3.4vw;max-width:min(46vw,calc(93vw - 166px))}
+small{letter-spacing:4px;font:11px Georgia;letter-spacing:4px}small:before{content:'✦  ───  '}
+#title{display:block;padding:0;text-align:left;border:none;background:none;backdrop-filter:none;white-space:normal;overflow-wrap:anywhere;font:italic clamp(28px,3.5vw,60px)/1.2 'Snell Roundhand','Songti SC',Georgia,serif;color:inherit;text-shadow:0 0 25px #efbd5955;margin-top:6px}
+#tools{right:3.4vw;display:flex;gap:10px}.round{padding:0;width:44px}
+nav,#toast,#hint{left:50%;transform:translateX(-50%)}nav{bottom:calc(33px + env(safe-area-inset-bottom));display:flex;background:#06110ed9;border:1px solid #fce2a545;padding:5px;border-radius:40px;backdrop-filter:blur(18px)}nav button{background:none;border:none;backdrop-filter:none;padding:0 22px}
+footer{bottom:40px;left:3.4vw}footer button{border:none;background:none;padding:0;opacity:.72;font-size:12px}#hint{bottom:calc(102px + env(safe-area-inset-bottom));font-size:12px;letter-spacing:2px;opacity:.72;white-space:nowrap}
+dialog{background:#071411f5;border-radius:22px;width:min(94vw,400px);padding:24px;line-height:1.8;max-height:88dvh}dialog::backdrop{background:#0008;backdrop-filter:blur(5px)}dialog button{margin:4px 2px;padding:0 12px}h2{margin:3px 0 20px;font:24px Georgia,serif}input,select{width:100%;margin:6px 0 15px}.close{float:right}p{color:#dedacc;font-size:13px}
+#light{width:fit-content;text-align:center;animation:zoom .32s}#large{display:block;max-width:80vw;max-height:62dvh;margin:auto auto 12px}@keyframes zoom{from{transform:scale(.7);opacity:0}}
+#toast{width:max-content;pointer-events:none}#toast,#debug{background:#071411ed;border-radius:12px;padding:12px;top:18%;max-width:90vw;text-align:center}#debug{left:10px;top:32%;pointer-events:none}
+#album{isolation:isolate}#album img{position:absolute;left:0;top:0;transform-origin:center;object-fit:cover;background:#f7edd5;border:2px solid #dab978;padding:3px 3px 10px;filter:brightness(.93);box-shadow:0 4px 16px #0008;pointer-events:auto;cursor:zoom-in}
+#pip{bottom:110px;right:3vw;padding:0;border-radius:14px;overflow:hidden;width:200px}video,#bones{display:block;width:100%;transform:scaleX(-1)}#bones{position:absolute;top:0;height:100%}#pip button{position:absolute;right:0;top:0;padding:0 10px;min-height:32px;font-size:12px}#pip.fold{width:105px;min-height:34px}.fold video,.fold canvas{visibility:hidden;height:0}#dot{width:22px;height:22px;border:1px solid;border-radius:100%;transform:translate(-50%,-50%);box-shadow:0 0 12px;pointer-events:none}
+@media(max-width:760px),(max-height:520px){header,#tools{top:calc(12px + env(safe-area-inset-top))}#tools{gap:4px}#tools button{width:38px;min-height:38px;padding:0}#tools span,footer{display:none}#title{font-size:clamp(16px,4.6vw,22px);margin:0;min-height:32px}small{font-size:9px;letter-spacing:2px}nav{bottom:calc(12px + env(safe-area-inset-bottom))}nav button{padding:0 13px;font-size:13px;gap:5px}#hint{bottom:calc(78px + env(safe-area-inset-bottom));font-size:10px}#pip{width:128px;bottom:102px}#settings{margin:auto auto 0;width:100%;border-radius:22px 22px 0 0}}
+@media(max-height:520px){#hint{display:none}nav{bottom:4px;transform:translateX(-50%) scale(.85)}}
+#share{width:min(94vw,460px)}
+#share h2{margin-bottom:10px}
+#share p{margin:8px 0}
+#share input:not([type=checkbox]){margin-bottom:9px}
+#choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-height:23dvh;overflow:auto}
+#choices label{position:relative;cursor:pointer}
+#choices img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;opacity:.55}
+#choices input{position:absolute;right:4px;top:4px;z-index:1;min-height:0;width:18px;height:18px;accent-color:#ffe39f;margin:0}
+#choices input:checked+img{opacity:1;outline:2px solid var(--gold);outline-offset:-2px}
+#shareOpen,#export,#publish{width:100%;margin:8px 0 0}
+#share a{color:inherit;margin-right:16px}
+#share button:disabled{opacity:.6;cursor:wait}
+#recipient{letter-spacing:1px;overflow-wrap:anywhere}
+.gift #upload,.gift #remove,.gift #clear,.gift #shareOpen,.gift #quickShare,.gift #wishLabel{display:none}
+.gift #title{cursor:default}
+@media(max-width:760px){#share{padding:16px}#share h2{font-size:20px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body><canvas class="layer" id="stage"></canvas><canvas class="layer" id="gl"></canvas><canvas class="layer" id="fx"></canvas>
+<div id="album"></div>
+<div id="hud">
+<header><small id="recipient">NOËL · 2026</small><button id="title" title="编辑祝福语">Merry Christmas</button></header>
+<div id="tools"><button id="hand"><span>开启手势</span></button><button id="upload"><span>上传照片</span></button><button class="round" id="music" title="开启音乐"></button><button class="round" id="prefs" title="设置"></button></div>
+<div id="hint">拖动旋转　·　滚动缩放　·　双击聚散</div>
+<nav><button id="tree" class="on">聚合</button><button id="cloud">散开</button><button id="fire">放烟花</button></nav>
+<footer><button id="quickShare">✧　生成专属分享链接</button>　<button id="help">ⓘ　玩法与关于</button></footer>
+<div id="pip" hidden><video muted playsinline></video><canvas id="bones"></canvas><button id="fold">镜头 −</button></div><div id="dot" hidden></div>
+<pre id="debug" hidden></pre><div id="toast" role="status" hidden></div>
+</div>
+<input id="files" type="file" accept="image/*" multiple hidden>
+<dialog id="settings"><button class="close">关闭</button><h2>圣诞树设置</h2>
+<label id="wishLabel">祝福语<input id="wish" maxlength="24" placeholder="Merry Christmas"></label>
+<label>主题<select id="theme"></select></label>
+<label>画质<select id="quality"><option>流畅</option><option>均衡</option><option>高清</option></select></label>
+<button id="track">切歌 · 平安夜</button><button id="spin">暂停自转</button><button id="intro">重播开场</button><button id="clear">清空相册</button><button id="about">玩法与关于</button><button id="shareOpen" class="on">生成专属分享链接</button></dialog>
+<dialog id="guide"><button class="close">关闭</button><h2>星光圣诞树</h2><p>拖动旋转，滚轮或双指缩放。双击切换聚散，轻点撒星光。点击左上角编辑祝福。</p><p>握拳聚合，张掌散开。移手旋转，靠近放大。捏合拇指和食指抓取照片，松开放下。依次伸出食中无名指、食中指、食指，每步保持半秒，倒数放烟花。</p><p>空格 自转　T 聚合　S 散开　F 烟花　G 看照片　M 音乐　H 清屏　D 调试　Esc 退出</p><p>照片和手势仅在本地处理。交互灵感来自 zwxll/galaxy-christmas-tree（抖音 Vvxxx1223）、Timo8848/gesture-Christmas_tree-3d_with_photo。视觉与技术思路参考 blackboxo/christmas-tree、fuguther/gesture-christmas-tree-2 和 wdaaaa/aurora-noel。</p></dialog>
+<dialog id="light"><img id="large" alt="相册照片"><button id="prev">上一张</button><button id="next">下一张</button><button id="remove">删除</button><button class="close">关闭</button></dialog>
+<dialog id="permission"><button class="close">关闭</button><h2>开启手势</h2><p id="reason"></p><section id="local">在网页所在目录打开终端，运行<input readonly value="python3 -m http.server 8080 --bind 127.0.0.1" id="command"><button id="copy">复制命令</button><button id="visit">打开本地网页</button></section><button id="retry">重试</button></dialog>
+<dialog id="share" aria-labelledby="shareTitle">
+<button class="close">关闭</button><h2 id="shareTitle">生成专属分享链接</h2>
+<label>送给<input id="friend" maxlength="16" placeholder="朋友的名字（选填）" autocomplete="off"></label>
+<label>专属祝福<input id="message" maxlength="24" autocomplete="off"></label>
+<p id="styleInfo"></p>
+<div id="selectBar"><button id="selectAll">全选</button><button id="selectNone">全不选</button> <span id="amount"></span></div>
+<div id="choices"></div>
+<p id="privacy">仅打包勾选的照片。收到文件的人可以保存和转发照片，请确认后再分享。</p>
+<div id="online">
+<p>祝福和所选照片会在本机加密后存入 GitHub 公开仓库。链接长期有效，任何拿到完整链接的人都能查看。请勿分享敏感照片。</p>
+<button id="publish" class="on">加密并生成专属链接</button>
+</div>
+<p id="launch">要生成链接，请双击同目录的「启动专属分享.command」，在打开的制作页选择照片。此处也可以下载独立文件。</p>
+<div id="delivery" hidden><input id="url" readonly aria-label="完整分享链接"><button id="copyUrl">复制链接</button><a id="visitGift" target="_blank" rel="noopener noreferrer">打开验收 ↗</a></div>
+<button id="export">生成并下载 HTML</button>
+<p id="result" role="status"></p>
+<div id="links" hidden><a id="preview" target="_blank" rel="noopener">预览分享版 ↗</a><a id="again">重新下载</a></div>
+</dialog>
+<script type="application/json" id="giftData">null</script>
+<script type="module">
+const publisher=document.querySelector('meta[name=publisher]')
+const publisherToken=publisher?.content
+publisher?.remove()
+const alphabet=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+async function readCard(){
+ const match=location.hash.match(/^#v1\.([a-f0-9]{32})\.([\w-]{43})$/)
+ if(!match)throw Error('link')
+ const [,id,secret]=match
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+ const response=await fetch('./cards/'+id+'.bin',{cache:'no-store',referrerPolicy:'no-referrer'})
+ if(!response.ok)throw Error('pending')
+ const data=new Uint8Array(await response.arrayBuffer())
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(5,17)},key,data.slice(17))
+ const card=JSON.parse(new TextDecoder().decode(plain))
+ if(!Array.isArray(card.images)||card.images.length>24||!card.images.every(x=>/^data:image\/jpeg;base64,/.test(x)))throw Error('invalid')
+ return card
+}
+let gift=JSON.parse(document.getElementById('giftData').textContent)
+if(!gift&&location.hostname==='alanhimself0609.github.io'&&!location.hash.startsWith('#v1')){
+ gift={message:'Merry Christmas',friend:'',theme:'祖母绿流金',song:0,images:[]}
+ const hint=document.getElementById('hint')
+ hint.textContent='查看专属祝福，请使用含 # 的完整链接'
+}
+if(!gift&&location.hash.startsWith('#v1')){
+ const status=document.getElementById('toast')
+ status.hidden=false;status.textContent='正在打开你的圣诞祝福…'
+ try{gift=await readCard();status.hidden=true}
+ catch(err){
+  status.style.pointerEvents='auto'
+  status.textContent=err.message==='pending'?'卡片可能还在发布，请稍后刷新。':'无法打开祝福，请检查网络和完整链接（含 # 后的内容）。'
+  const retry=document.createElement('button');retry.textContent='重新加载';retry.onclick=()=>location.reload();status.append(retry)
+  throw err
+ }
+}
+// Snapshot only the initial template, before photos, video, inputs or UI state are populated.
+const template=gift?null:document.documentElement.cloneNode(true)
+if(gift)document.body.classList.add('gift')
+const $=id=>document.getElementById(id), click=(id,f)=>$(id).onclick=f
+const icons={
+ hand:'M6 13V6a1.5 1.5 0 013 0v5-7a1.5 1.5 0 013 0v7-6a1.5 1.5 0 013 0v7-4a1.5 1.5 0 013 0v7a7 7 0 01-13 4l-3-6q0-3 4 0z',
+ upload:'M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M16 8a1 1 0 100 .1',
+ prefs:'M3 7h5m4 0h9M3 17h10m4 0h4M8 7a2 2 0 104 0 2 2 0 10-4 0M13 17a2 2 0 104 0 2 2 0 10-4 0',
+ music:'M9 17V5l11-2v12M9 17a3 2.5 0 11-6 0 3 2.5 0 116 0M20 15a3 2.5 0 11-6 0 3 2.5 0 116 0',
+ tree:'M12 2L6 10h3l-5 8h16l-5-8h3zM12 18v4',
+ cloud:'M12 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M19 2v5m-2-2h5M3 17v4m-2-2h4',
+ fire:'M12 2v5m0 8v7M2 11h5m10 0h5M5 4l4 4m6 6 4 4M5 18l4-4m6-6 4-4'}
+for(const [id,d] of Object.entries(icons)){
+ let b=$(id);b.title ||= b.textContent;b.setAttribute('aria-label',b.textContent||b.title)
+ b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>')
+}
+const CONFIG={themes:{
+ '祖母绿流金':['#030a07','#094432','#21cd94','#ffbd50','#fff0b9'],
+ '午夜蓝铂金':['#030712','#12386c','#65b6ff','#c4daf9','#fff9ed'],
+ '玫瑰星河金':['#0d0408','#62203d','#ee81ae','#ffb384','#ffe3ce']},
+ tiers:[[3200,60,350,900,1,85],[7500,110,700,1800,1.5,62],[14000,180,1200,3000,2,42]],
+ gesture:{confidence:.65,hold:5,count:4,step:2600,enter:.28,exit:.4,extend:1.18,curl:.96,fist:1.15,palm:1.72,move:.008,zoom:.015,modeLock:700,pinchLock:800,showLock:4000}}
+const rand=Math.random,{sin,cos,PI,hypot,exp,min,max,pow}=Math,tau=PI*2,clamp=(x,a=0,b=1)=>max(a,min(b,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
+const mobile=matchMedia('(pointer:coarse)').matches
+let tier=location.search.includes('lite')||navigator.hardwareConcurrency<=4?0:mobile?1:2
+let palette=Object.values(CONFIG.themes)[0],target=palette,time=0,start=0,mode=0,morph=0,yaw=0,pitch=0,zoom=1,Y=0,P=0,Z=1,auto=true,show=-100,noticeTimer
+let w,h,dpr,unit,cy,frame3D,resize3D,handPos
+const ctx=$('stage').getContext('2d'),fx=$('fx').getContext('2d')
+function toast(s,delay=3500){clearTimeout(noticeTimer);$('toast').hidden=false;$('toast').textContent=s;noticeTimer=setTimeout(()=>$('toast').hidden=true,delay)}
+function resize(){
+ w=innerWidth;h=innerHeight;dpr=min(devicePixelRatio,CONFIG.tiers[tier][4])
+ unit=min(w/14,(h-(h<520?64:145))/19.5);cy=(h-(h<520?38:72))*.5
+ for(let c of [ctx,fx]){c.canvas.width=w*dpr;c.canvas.height=h*dpr;c.setTransform(dpr,0,0,dpr,0,0)}
+ $('quality').selectedIndex=tier;resize3D?.()
+}
+resize();addEventListener('resize',resize)
+if(mobile&&(!gift||location.hash||location.protocol==='file:'))$('hint').textContent='滑动旋转　·　双指缩放　·　双击聚散'
+for(let key in CONFIG.themes)$('theme').add(new Option(key))
+$('theme').onchange=e=>target=CONFIG.themes[e.target.value]
+$('quality').onchange=e=>{tier=e.target.selectedIndex;resize()}
+function tint(){
+ palette=palette.map((s,i)=>'#'+[1,3,5].map(k=>{
+ let a=parseInt(s.slice(k,k+2),16),b=parseInt(target[i].slice(k,k+2),16)
+ return (a+Math.sign(b-a)*Math.ceil(Math.abs(b-a)*.09)).toString(16).padStart(2,'0')}).join(''))
+ document.body.style.backgroundColor=palette[0];document.body.style.setProperty('--mist',palette[1]);document.body.style.setProperty('--gold',palette[4])
+}
+tint()
+// Shared geometry for WebGL and Canvas
+const radius=t=>5*pow(1-t,.82)*(1+.12*sin(7*t*tau))
+const particles=Array.from({length:14180},(_,i)=>{
+ const gem=i<180,ribbon=!gem&&i%4===0,t=1-pow(rand(),ribbon?.82:.67),a=ribbon?t*6*PI+i%3*tau/3+(rand()-.5)*.12:i*2.39996
+ const r=radius(t)*(gem?1.03:ribbon?1+rand()*.04:.72+.28*Math.sqrt(rand()))
+ const b=rand()*tau,R=7+rand()*9,v=(rand()-.5)*(rand()<.6?.35:1.6)
+ return {t,x:r*cos(a),y:14*t-7+(rand()-.5)*(ribbon?.1:.38),z:r*sin(a),
+ nx:R*cos(b)*cos(v),ny:R*(sin(v)*.73+.17*cos(b)),nz:R*sin(b)*cos(v),
+ phase:b,size:gem?4+rand()*6:ribbon?1.2+rand()*2.6:.8+rand()*2.6,
+ color:gem&&i%6===0?5:gem||ribbon||rand()<.08?3+i%2:rand()<.55?1:2}
+})
+const positions=new Float32Array(14180*3),sizes=new Float32Array(14180)
+const snow=Array.from({length:1200},()=>[rand(),rand(),rand(),rand()])
+function sky(n){
+ ctx.clearRect(0,0,w,h)
+ for(let i=0;i<n;i++){
+ let [x,y,z,b]=snow[i],r=.3+z*z*1.45
+ ctx.fillStyle=i%3?palette[4]:'#ffffff';ctx.globalAlpha=(.22+b*.6)*(.79+.21*sin(time+10*x))
+ ctx.beginPath();ctx.arc(w*x+sin(time*.46+10*b)*13,((y+time*(.008+.027*z))%1)*h,r,0,tau);ctx.fill()
+ }
+ ctx.globalAlpha=1
+}
+function glow(c,x,y,r,col,alpha=1){
+ const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(.22,col+'67');g.addColorStop(1,col+'00')
+ c.globalAlpha=alpha;c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.globalAlpha=1
+}
+function star(x,y,r,a){
+ fx.save();fx.translate(x,y);fx.globalCompositeOperation='lighter'
+ glow(fx,0,0,r*4,palette[3],.52*a)
+ fx.globalAlpha=a
+ for(let i=0;i<8;i++){
+ fx.rotate(PI/4);let length=i%2?r*1.42:r*.7
+ for(let sign of [-1,1]){
+ fx.fillStyle=sign>0?'#fffbe4':palette[3];fx.beginPath();fx.moveTo(0,0);fx.lineTo(0,length);fx.lineTo(sign*.17*r,.35*r);fx.fill()
+ }}
+ fx.restore()
+}
+let scale=1
+function project(x,y,z){
+ const k=scale*24/(24-z)
+ return [w/2+x*k,cy-y*k,k]
+}
+function world(n,age){
+ let C=cos(yaw),S=sin(yaw),A=cos(pitch),B=sin(pitch)
+ const colors=[...palette,'#ff4640']
+ for(let i=0;i<n;i++){
+ const p=particles[i],m=max(morph,1-smooth((age-p.t*1.1)/1.55)),spin=m*(1-m)*5
+ let x=p.x+(p.nx-p.x)*m,y=p.y+(p.ny-p.y)*m,z=p.z+(p.nz-p.z)*m
+ let c=spin?cos(yaw+spin):C,s=spin?sin(yaw+spin):S
+ let X=x*c+z*s,q=z*c-x*s,Y=y*A-q*B,Z=q*A+y*B
+ positions[i*3]=X;positions[i*3+1]=Y;positions[i*3+2]=Z
+ sizes[i]=p.size*(.86+.23*sin(time*1.7+p.phase*6))*max(.64,unit/42)
+ if(!frame3D){
+ let k=scale*24/(24-Z),r=sizes[i]*k/scale
+ ctx.fillStyle=colors[p.color];ctx.globalAlpha=p.color<3?.58:.93
+ ctx.fillRect(w/2+k*X-r*.5,cy-Y*k-r*.5,r,r)
+ if(i<180)glow(ctx,w/2+k*X,cy-Y*k,r*2,colors[p.color],.55)
+ }
+ }
+ ctx.globalAlpha=1;frame3D?.(n,colors)
+ let [x,y,k]=project(0,7.55*A*(1-morph),7.55*B*(1-morph))
+ let opacity=smooth((age-2.52)/.63)
+ star(x,y,k*(.85+.05*sin(time*2)),opacity)
+ if(age>2.55&&age<3.4){fx.strokeStyle=palette[3];fx.globalAlpha=1-(age-2.55)/.85;fx.beginPath();fx.arc(x,y,k*5*(age-2.55),0,tau);fx.stroke();fx.globalAlpha=1}
+ // Dust suspended above the base
+ fx.fillStyle=palette[3]
+ for(let i=0;i<1000;i++){
+ let a=i*2.4+time*.04,r=3+5*(i%103)/103
+ fx.globalAlpha=(1-morph)*opacity*(.35+.32*sin(i+time))
+ fx.fillRect(w/2+cos(a)*r*scale,cy+(7.32+.13*sin(a)*r+.18*sin(i))*scale,1.4,1.4)
+ }
+ fx.globalAlpha=1
+}
+async function engine(){
+ const canvas=$('gl')
+ if(!canvas.getContext('webgl2')&&!canvas.getContext('webgl'))return toast('未检测到 WebGL，已启用轻量画布')
+ const timer=setTimeout(()=>toast('3D 引擎加载较慢，正在使用轻量画布。可联网后刷新重试'),6000)
+ try{
+ const [T,{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass}]=await Promise.all([import('three'),import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),import('three/addons/postprocessing/UnrealBloomPass.js'),import('three/addons/postprocessing/OutputPass.js')])
+ const renderer=new T.WebGLRenderer({canvas}),scene=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.1,100)
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08
+ canvas.style.mixBlendMode='screen';cam.position.z=24
+ const geo=new T.BufferGeometry(),colors=Array.from({length:6},()=>new T.Color())
+ for(let [name,data,len] of [['position',positions,3],['diam',sizes,1],['kind',new Float32Array(particles.map(p=>p.color)),1]])geo.setAttribute(name,new T.BufferAttribute(data,len))
+ const uniforms={tint:{value:colors},pixel:{value:1}}
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms,
+ vertexShader:`attribute float diam,kind; uniform float pixel;uniform vec3 tint[6]; varying vec3 hue;
+ void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;
+ gl_PointSize=max(2.,diam*pixel*2.7*24./-p.z);hue=tint[int(kind)]*(kind>2.5?1.42:1.1);}`,
+ fragmentShader:`varying vec3 hue;
+ void main(){float d=length(gl_PointCoord-.5);float a=exp(-45.*d*d)+.12*exp(-12.*d*d);
+ gl_FragColor=vec4(hue,a);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`})
+ const points=new T.Points(geo,mat);points.frustumCulled=false;scene.add(points)
+ let composer,bloom
+ resize3D=()=>{
+ renderer.setPixelRatio(dpr);renderer.setSize(w,h,false)
+ if(tier&&!composer){
+ composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,cam))
+ bloom=new UnrealBloomPass(new T.Vector2(w,h),.55,.42,.88);composer.addPass(bloom);composer.addPass(new OutputPass())
+ }
+ if(tier){composer.setPixelRatio(dpr);composer.setSize(w,h);bloom.setSize(w*dpr*tier/2,h*dpr*tier/2)}
+ uniforms.pixel.value=dpr
+ }
+ resize3D()
+ let last=''
+ frame3D=(n,pal)=>{
+ if(last!==pal.join('')){colors.forEach((c,i)=>c.set(pal[i]));last=pal.join('')}
+ cam.aspect=w/h;cam.fov=360/PI*Math.atan(h/(48*scale));cam.position.y=(cy-h/2)/scale;cam.updateProjectionMatrix()
+ geo.setDrawRange(180-CONFIG.tiers[tier][1],n-180+CONFIG.tiers[tier][1]);geo.attributes.position.needsUpdate=geo.attributes.diam.needsUpdate=true
+ if(tier)composer.render();else renderer.render(scene,cam)
+ }
+ canvas.onwebglcontextlost=()=>fallback('WebGL 已断开')
+ }catch(e){console.warn(e);fallback('3D 引擎加载失败')}
+ finally{clearTimeout(timer)}
+}
+function fallback(msg){frame3D=resize3D=null;$('gl').hidden=true;toast(msg+'，已启用轻量画布，可刷新重试')}
+ // Photo storage and perspective billboards
+let db,photos=[],current
+function temporary(){toast('浏览器限制本地保存，本次更改可能在刷新后丢失')}
+function write(method,data){
+ if(gift)return
+ if(!db)return temporary()
+ try{let tx=db.transaction('photos','readwrite');tx.onabort=temporary;tx.objectStore('photos')[method](data)}catch{temporary()}
+}
+function attach(record){
+ if(photos.some(p=>p.id===record.id))return
+ const img=new Image(),url=URL.createObjectURL(record.blob)
+ img.src=url;img.alt='圣诞照片';img.draggable=false
+ let p={img,url,blob:record.blob,id:record.id};img.onclick=()=>focusPhoto(p);photos.push(p);$('album').append(img)
+}
+if(gift){
+ gift.images.forEach((src,id)=>{
+  const bytes=Uint8Array.from(atob(src.split(',')[1]),ch=>ch.charCodeAt(0))
+  attach({id,blob:new Blob([bytes],{type:'image/jpeg'})})
+ })
+}else try{
+ let req=indexedDB.open('LuxeChristmasTreeDB',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('photos',{keyPath:'id'})
+ req.onerror=temporary
+ req.onsuccess=()=>{db=req.result;let read=db.transaction('photos').objectStore('photos').getAll();read.onsuccess=()=>read.result.forEach(attach);read.onerror=temporary}
+}catch{temporary()}
+async function upload(file){
+ let image
+ try{image=await createImageBitmap(file,{imageOrientation:'from-image'})}
+ catch{image=new Image();image.src=URL.createObjectURL(file);try{await image.decode()}finally{URL.revokeObjectURL(image.src)}}
+ const c=document.createElement('canvas'),s=min(1,1280/max(image.width,image.height))
+ c.width=max(1,image.width*s);c.height=max(1,image.height*s)
+ c.getContext('2d',{colorSpace:'srgb'}).drawImage(image,0,0,c.width,c.height);image.close?.()
+ let blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.85))
+ if(!blob)throw Error()
+ let record={id:Date.now()+'-'+rand(),blob,createdAt:Date.now()};attach(record);write('put',record)
+}
+click('upload',()=>$('files').click())
+$('files').onchange=async e=>{
+ $('upload').disabled=true
+ for(let file of e.target.files){
+ if(photos.length>=24){toast('最多保留 24 张照片');break}
+ try{await upload(file)}catch{toast('无法读取 '+file.name+'，请尝试 JPEG 或 PNG')}
+ }
+ e.target.value='';$('upload').disabled=false
+}
+function layout(){
+ photos.forEach((p,i)=>{
+ let t=.12+.72*(i+.5)/photos.length,a=2.4*i+yaw,r=radius(t)+.6,b=tau*i/photos.length+yaw
+ let z=r*cos(a),y=14*t-7,u=1-morph,R=min(7.2,w/unit*.39)
+ let [x,v,k]=project(u*r*sin(a)+morph*R*sin(b),u*(y*cos(pitch)-z*sin(pitch))+morph*R*.78*cos(b),u*(z*cos(pitch)+y*sin(pitch))+morph*2*sin(b*2))
+ let size=max(29,k*(1.35+morph*min(1.3,12/photos.length)))
+ p.dist=hypot(x-w/2,v-h/2)
+ Object.assign(p.img.style,{width:size+'px',height:size*1.25+'px',transform:'translate('+x+'px,'+v+'px) translate(-50%,-50%) rotate('+sin(i*3+time*.4)*6+'deg)',opacity:1-u*clamp(-z*.2,0,.7),zIndex:String(Math.round(k*10))})
+ })
+}
+function focusPhoto(p){current=p;$('large').src=p.url;$('light').showModal()}
+function nearest(x=w/2,y=h/2){if(!photos.length){spark(x,y);toast('上传照片后，捏合即可放大查看');return}focusPhoto(photos.reduce((a,b)=>a.dist<b.dist?a:b))}
+function drop(p){p.img.remove();URL.revokeObjectURL(p.url);photos.splice(photos.indexOf(p),1)}
+click('remove',()=>{write('delete',current.id);drop(current);$('light').close()})
+click('clear',()=>{if(confirm('清空本地相册中的全部照片？')){write('clear');photos.slice().forEach(drop)}})
+for(let [id,d] of [['prev',-1],['next',1]])click(id,()=>focusPhoto(photos[(photos.indexOf(current)+d+photos.length)%photos.length]))
+
+// Music and effects
+let audio,master,muted=true,song=0,note=0
+const scores=['7974--7974--qqe---tt7---9974--7974--9974--7974--qqrqe-t---t7-474-5250--','444-444-47924---555554444422427-444-444-47924---5555544477520---']
+function tone(n,len=.5,gain=.05,type='sine'){
+ if(muted)return
+ let t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain()
+ o.type=type;o.frequency.value=261.63*2**(n/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+len)
+ o.connect(g).connect(master);o.start();o.stop(t+len+.05)
+}
+function beat(){
+ if(!muted){
+ let n=scores[song][note]
+ if(n!='-'){let key=({e:11,t:12,q:14,r:17})[n]??Number(n);tone(key,1.4,.07,song?'triangle':'sine');tone(key+12,.8,.018)}
+ if(note%4===0)tone([0,5,7,0][Math.floor(note/8)%4]-12,2,.045)
+ note=(note+1)%scores[song].length
+ }
+ setTimeout(beat,song?310:410)
+}
+function music(){
+ try{
+ if(!audio){
+ audio=new AudioContext();master=audio.createGain()
+ let filter=audio.createBiquadFilter(),delay=audio.createDelay(),g=audio.createGain()
+ filter.frequency.value=1700;delay.delayTime.value=.26;g.gain.value=.23
+ master.connect(filter).connect(audio.destination);filter.connect(delay).connect(g).connect(audio.destination)
+ }
+ audio.resume().catch(()=>toast('请允许浏览器播放声音'));muted=!muted;master.gain.value=muted?0:1
+ $('music').classList.toggle('on',!muted);$('music').title=muted?'开启音乐':'静音';$('music').setAttribute('aria-label',$('music').title)
+ }catch{toast('此浏览器无法播放合成音乐')}
+}
+beat();click('music',music);click('track',()=>{song=1-song;note=0;$('track').textContent='切歌 · '+(song?'铃儿响叮当':'平安夜');if(muted)music()})
+const greeting='Merry Christmas'
+if(gift){
+ $('wish').value=gift.message
+ if(gift.friend)$('recipient').textContent='致 '+gift.friend
+ document.title=(gift.friend?'送给 '+gift.friend+' · ':'')+gift.message
+ $('title').disabled=true;$('title').removeAttribute('title')
+ $('theme').value=gift.theme;target=palette=CONFIG.themes[gift.theme];tint()
+ song=gift.song;$('track').textContent='切歌 · '+(song?'铃儿响叮当':'平安夜')
+ $('guide').querySelector('p').textContent='拖动旋转，滚轮或双指缩放。双击切换聚散，轻点撒星光。点放烟花，看看送给你的祝福。'
+}else try{$('wish').value=localStorage.noel||greeting}catch{$('wish').value=greeting}
+function updateWish(){$('title').textContent=$('wish').value.trim()||greeting}
+updateWish();$('wish').oninput=()=>{updateWish();if(gift)return;try{localStorage.noel=$('wish').value}catch{temporary()}}
+let sparks=[],letters=[],countText=[],countTime=-100
+const seeds=Array.from({length:3000},()=>[rand()*tau,rand(),rand(),rand()])
+function sample(text){
+ let c=document.createElement('canvas');c.width=1800;c.height=180
+ let g=c.getContext('2d');g.font='bold 128px Georgia,serif';g.textAlign='center';g.textBaseline='middle'
+ let width=min(1750,g.measureText(text).width);g.fillText(text,900,90,1750)
+ let data=g.getImageData(0,0,1800,180).data,pts=[]
+ for(let y=0;y<180;y+=2)for(let x=0;x<1800;x+=2)if(data[(y*1800+x)*4+3]>90)pts.push([(x-900)/width,(y-90)/width])
+ return Array.from({length:min(pts.length,CONFIG.tiers[tier][3])},(_,i)=>pts[Math.floor(i*pts.length/min(pts.length,CONFIG.tiers[tier][3]))])
+}
+function textFX(pts,t,count=false){
+ let span=count?min(w,h)*.14:min(w*.83,h*1.48,h*.003*max(100,$('title').textContent.length*95)),m=smooth(t/.86),rain=max(0,t-4.3)
+ fx.save();fx.globalCompositeOperation='lighter'
+ for(let i=0;i<pts.length;i++){
+ let [x,y]=pts[i],[a,b,c,d]=seeds[i],depth=24/(24-(1-m)*b*9)
+ let X=w/2+depth*(x*span*m+(1-m)*cos(a)*w*b*.6)+rain*cos(a)*32,Y=h*.47+depth*(y*span*m+(1-m)*sin(a)*h*b*.6)+rain*rain*h*(.16+.4*d)
+ fx.globalAlpha=clamp(1-rain*.52)*(.71+.29*sin(time*4+a))
+ fx.fillStyle=i%2?palette[4]:palette[3]
+ let r=count?2:max(1.2,min(3,span/350))
+ fx.fillRect(X,Y,r,r+rain*6);if(i%12===0)glow(fx,X,Y,6,palette[3],fx.globalAlpha*.6)
+ }
+ fx.restore()
+}
+function spark(x,y){sparks.push([x,y,time]);tone(19);if(sparks.length>10)sparks.shift()}
+function burst(x,y,t,n,type,r){
+ fx.save();fx.globalCompositeOperation='lighter'
+ for(let i=0;i<n;i++){
+ let [a,b,c,d]=seeds[i],s=type===2?.68+.28*(i%2):Math.sqrt(b),R=r*s*(1-exp(-2*t))
+ let X=x+R*cos(a),Y=y+R*sin(a)*(type===2?.6:1)+t*t*r*(type===1?.42:.24)
+ fx.globalAlpha=clamp(1-t*(.42+.28*d));fx.fillStyle=i%4?palette[4]:palette[type%2?2:3]
+ fx.fillRect(X,Y,1+c*2,1+c*2+t*2)
+ if(i%8===0)glow(fx,X,Y,8,palette[3],fx.globalAlpha*.7)
+ }
+ fx.restore()
+}
+let bangs=0,lock=0
+function fire(){
+ if(time-show<9)return
+ show=time;bangs=0;letters=sample($('title').textContent);lock=performance.now()+9000+CONFIG.gesture.showLock
+ $('fire').classList.add('on');$('album').hidden=true;tone(7)
+}
+function effects(){
+ sparks=sparks.filter(([x,y,t])=>{if(time-t>2)return false;burst(x,y,time-t,95,0,90);return true})
+ let elapsed=time-show
+ if(elapsed<9){
+ fx.fillStyle='#010608';fx.globalAlpha=.89*min(smooth(elapsed),smooth(9-elapsed));fx.fillRect(0,0,w,h);fx.globalAlpha=1
+ for(let j=0;j<4;j++){
+ let t=elapsed-.72-j*.54,x=w*[.26,.73,.48,.59][j],y=h*[.41,.35,.25,.49][j]
+ if(t<-.72||t>2.5)continue
+ if(t<0){for(let k=0;k<18;k++)glow(fx,x,y+(h-y)*pow((-t+k*.009)/.72,2),8-k*.33,palette[4],1-k/18)}
+ else {if(bangs<=j){bangs++;tone(12+j*3,1);tone(-19,.65,.12,'triangle')}burst(x,y,t,CONFIG.tiers[tier][3]/4,j%3,min(w,h)*.29)}
+ }
+ if(elapsed>2.7)textFX(letters,elapsed-2.7)
+ }else if($('album').hidden)endShow()
+ if(time-countTime<.85)textFX(countText,(time-countTime)*4,true)
+}
+function endShow(){show=-100;$('album').hidden=false;$('fire').classList.remove('on')}
+function change(to){endShow();mode=to;start=-10;$('tree').classList.toggle('on',!to);$('cloud').classList.toggle('on',!!to);tone(to?12:4,1)}
+click('tree',()=>change(0));click('cloud',()=>change(1));click('fire',fire)
+click('intro',()=>{change(0);start=time;P=0;Z=1;$('settings').close()})
+click('spin',()=>{auto=!auto;$('spin').textContent=auto?'暂停自转':'开启自转'})
+for(let b of document.querySelectorAll('.close'))b.onclick=()=>b.parentElement.close()
+click('prefs',()=>$('settings').showModal());click('title',()=>{$('settings').showModal();$('wish').select()})
+click('help',()=>$('guide').showModal());click('about',()=>$('guide').showModal())
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!document.querySelector('dialog[open]'))endShow()
+ if(e.repeat||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey)return
+ let f={' ':()=>$('spin').click(),t:()=>change(0),s:()=>change(1),x:()=>change(1),f:fire,g:()=>nearest(),m:music,h:()=>document.body.classList.toggle('clean'),d:()=>$('debug').hidden=!$('debug').hidden}[e.key.toLowerCase()]
+ if(f){e.preventDefault();f()}
+})
+let fingers=new Map(),drag=false,tap=-500,origin
+const surface=$('stage'),gap=()=>{let [a,b]=fingers.values();return hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+surface.onpointerdown=e=>{surface.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);drag=fingers.size>1;origin=e}
+surface.onpointermove=e=>{
+ let last=fingers.get(e.pointerId);if(!last)return
+ let d=fingers.size===2?gap():0;fingers.set(e.pointerId,e)
+ if(d)Z=clamp(Z*gap()/d,.55,2.1)
+ else{Y+=(e.clientX-last.clientX)*.008;P=clamp(P+(e.clientY-last.clientY)*.005,-.74,.74)}
+ drag||=hypot(origin.clientX-e.clientX,origin.clientY-e.clientY)>5
+}
+surface.onpointerup=e=>{
+ fingers.delete(e.pointerId)
+ if(!drag){if(e.timeStamp-tap<330){change(1-mode);tap=-500}else{spark(e.clientX,e.clientY);tap=e.timeStamp}}
+}
+surface.onpointercancel=e=>fingers.delete(e.pointerId)
+surface.onwheel=e=>{e.preventDefault();Z=clamp(Z*exp(-e.deltaY*.001),.55,2.1)}
+
+// Share files carry only explicitly selected photos. Never serialize the live page.
+if(!gift){
+ const dialog=$('share'),choices=$('choices')
+ let outputUrl,busy=false
+ $('online').hidden=!publisherToken
+ $('launch').hidden=!!publisherToken
+ if(publisherToken)$('export').textContent='下载 HTML 备用文件'
+ click('copyUrl',async()=>{
+  try{await navigator.clipboard.writeText($('url').value);$('copyUrl').textContent='已复制'}
+  catch{$('url').select();$('result').textContent='请复制上方完整链接。'}
+ })
+ function invalidate(){
+  if(outputUrl)URL.revokeObjectURL(outputUrl)
+  outputUrl=null
+  $('delivery').hidden=true;$('url').value='';$('copyUrl').textContent='复制链接'
+  $('links').hidden=true;$('result').textContent=''
+  const count=choices.querySelectorAll(':checked').length
+  $('amount').textContent='已选 '+count+' / '+choices.childElementCount+' 张'
+  $('export').textContent='生成并下载 HTML · '+count+' 张照片'
+ }
+ function openShare(){
+  if(busy||$('upload').disabled)return toast('正在处理照片，请稍后再试')
+  $('settings').close()
+  $('message').value=$('title').textContent
+  $('styleInfo').textContent=$('theme').value+'　·　'+(song?'铃儿响叮当':'平安夜')+'（点击音乐播放）'
+  choices.replaceChildren()
+  photos.forEach((photo,i)=>{
+   const label=document.createElement('label'),box=document.createElement('input'),img=new Image()
+   box.type='checkbox';box.setAttribute('aria-label','照片 '+(i+1));box.photo=photo
+   img.src=photo.url;img.alt=''
+   label.append(box,img);choices.append(label)
+  })
+  $('selectBar').hidden=!photos.length
+  $('privacy').textContent=photos.length?'仅打包勾选的照片。收件人能保存和转发照片，请确认后再分享。':'可以直接分享祝福，也可以先关闭此窗口，上传照片后再来选择。'
+  invalidate();dialog.showModal();dialog.scrollTop=0
+ }
+ click('quickShare',openShare);click('shareOpen',openShare)
+ dialog.oninput=invalidate
+ for(const id of ['selectAll','selectNone'])click(id,()=>{
+  for(const box of choices.querySelectorAll('input'))box.checked=id==='selectAll'
+  invalidate()
+ })
+ function encode(blob){
+  return new Promise((resolve,reject)=>{
+   const reader=new FileReader()
+   reader.onload=()=>resolve(reader.result)
+   reader.onerror=()=>reject(reader.error)
+   reader.readAsDataURL(blob)
+  })
+ }
+ dialog.oncancel=e=>{if(busy)e.preventDefault()}
+ click('export',()=>generate(false))
+ click('publish',()=>generate(true))
+ async function generate(online){
+  invalidate()
+  const data={friend:$('friend').value.trim(),message:$('message').value.trim()||greeting,theme:$('theme').value,song,images:[]}
+  const selected=[...choices.querySelectorAll(':checked')]
+  busy=true
+  for(const el of dialog.querySelectorAll('input,button'))el.disabled=true
+  try{
+   $('result').textContent='正在本机打包…'
+   for(const box of selected)data.images.push(await encode(box.photo.blob))
+   if(online){
+    if(!publisherToken)throw Error('local')
+    $('result').textContent='正在加密并发布，请保持窗口打开…'
+    const raw=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12))
+    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt'])
+    const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(data)))
+    const body=new Blob(['NOEL1',iv,encrypted])
+    if(body.size>16*1024**2){$('result').textContent='加密后超过 16 MB，请减少照片数量。';return}
+    const response=await fetch('/publish',{method:'POST',headers:{'X-Noel':publisherToken},body})
+    if(!response.ok)throw Error('publish')
+    const url=(await response.text())+'.'+alphabet(raw)
+    $('url').value=$('visitGift').href=url
+    $('delivery').hidden=false
+    $('result').textContent='加密卡片已上传。网站更新可能需要几分钟，请先打开验收，确认后再发送完整链接。关闭前请保存链接，密钥无法找回。'
+    $('delivery').scrollIntoView({block:'center'})
+    return
+   }
+   const doc=template.cloneNode(true)
+   doc.querySelector('#giftData').textContent=JSON.stringify(data).replaceAll('<','\\u003c')
+   const file=new Blob(['<!doctype html>\n',doc.outerHTML],{type:'text/html;charset=utf-8'})
+   outputUrl=URL.createObjectURL(file)
+   $('preview').href=$('again').href=outputUrl
+   $('again').download='圣诞树-'+(data.friend.replace(/[^\p{L}\p{N}_-]/gu,'')||'专属祝福')+'.html'
+   $('links').hidden=false
+   $('result').textContent='已生成 '+Math.ceil(file.size/1024)+' KB，含 '+selected.length+' 张照片。把下载的 HTML 文件发给朋友，用浏览器打开即可。预览仅在本机有效。'
+   $('again').click()
+   $('links').scrollIntoView({block:'nearest'})
+  }catch(err){console.warn(err);$('result').textContent=online?'发布失败，请检查本机分享服务、GitHub 登录状态和网络后重试。':'生成失败，请减少照片数量后重试。'}
+  finally{busy=false;for(const el of dialog.querySelectorAll('input,button'))el.disabled=false}
+ }
+}
+// Local hand tracking
+const G=CONFIG.gesture,video=document.querySelector('video'),bones=$('bones'),pen=bones.getContext('2d')
+let countdownTimer,tracker,stream,active=false,lastScan=0,lastVideo=-1,pose='',held=0,nextDigit=3,deadline=0,grab=false,modeAt=0,pinchAt=0,stats='',digits=[0,0,0,0],missing=0
+function resetHand(){
+ handPos=null;held=0;pose='';$('dot').hidden=true;nextDigit=3;digits.fill(0)
+ if(grab)$('light').close();grab=false
+}
+function stop(){
+ clearTimeout(countdownTimer);countdownTimer=null;active=false;stream?.getTracks().forEach(t=>t.stop());video.srcObject=null;tracker?.close();tracker=null;resetHand()
+ $('pip').hidden=true;$('hand').classList.remove('on');$('hand').title=$('hand').querySelector('span').textContent='开启手势';$('hand').setAttribute('aria-label','开启手势')
+}
+function explain(s,local=false){
+ $('reason').textContent=s;$('local').hidden=!local;$('retry').hidden=local;$('permission').showModal()
+}
+click('visit',()=>location.href='http://127.0.0.1:8080/'+location.pathname.split('/').pop())
+click('copy',async()=>{try{await navigator.clipboard.writeText($('command').value);$('copy').textContent='已复制'}catch{$('command').select();document.execCommand('copy')}})
+click('retry',()=>{$('permission').close();enable()})
+click('fold',()=>$('pip').classList.toggle('fold'))
+const sources=['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14','https://unpkg.com/@mediapipe/tasks-vision@0.10.14']
+const model='/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
+async function fetchModel(url,signal){
+ let res=await fetch(url,{signal});if(!res.ok)throw Error('model');let bytes=new Uint8Array(await res.arrayBuffer());if(bytes.length<1000000)throw Error('model');return bytes
+}
+async function loadHand(signal){
+ const bytes=await Promise.any(['https://storage.googleapis.com'+model,'https://mediapipe-models.storage.googleapis.com'+model.slice(17)].map(url=>fetchModel(url,signal)))
+ for(let src of sources){
+ try{
+ const {FilesetResolver,HandLandmarker}=await import(src+'/vision_bundle.mjs')
+ const wasm=await FilesetResolver.forVisionTasks(src+'/wasm')
+ for(let delegate of ['GPU','CPU']){
+ if(signal.aborted)throw Error()
+ try{
+ const task=await HandLandmarker.createFromOptions(wasm,{baseOptions:{modelAssetBuffer:bytes.slice(),delegate},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:G.confidence,minHandPresenceConfidence:G.confidence,minTrackingConfidence:G.confidence})
+ if(signal.aborted){task.close();throw Error()}
+ return task
+ }catch(e){console.warn(e)}
+ }
+ }catch(e){console.warn(e)}
+ }
+ throw Error('model')
+}
+async function enable(){
+ if(active)return stop()
+ if(location.protocol==='file:'||!isSecureContext)return explain('请通过本地服务或 HTTPS 使用摄像头。也可以继续用鼠标或触摸操作。',true)
+ $('hand').disabled=true;let step=0,timer,controller=new AbortController()
+ try{
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false})
+ video.srcObject=stream;await video.play();step=1;toast('正在加载本地手势识别模型…',10000)
+ tracker=await Promise.race([loadHand(controller.signal),new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('timeout')),10000))])
+ bones.width=video.videoWidth;bones.height=video.videoHeight;active=true;$('pip').hidden=false;$('pip').classList.toggle('fold',mobile)
+ $('hand').classList.add('on');$('hand').title=$('hand').querySelector('span').textContent='关闭手势';$('hand').setAttribute('aria-label','关闭手势');toast('握拳聚合 · 张掌散开 · 捏合看照片')
+ }catch(e){stop();$('toast').hidden=true;explain(step?'手势模型加载失败，请检查网络后重试。鼠标和触摸仍可使用。':'未获得摄像头权限或设备不可用。已切换为鼠标和触摸模式。')}
+ finally{clearTimeout(timer);controller.abort();$('hand').disabled=false}
+}
+click('hand',enable);addEventListener('pagehide',stop)
+function recognize(l,now){
+ const W=bones.width,H=bones.height,D=(i,j=0)=>hypot((l[i].x-l[j].x)*W/H,l[i].y-l[j].y)
+ pen.strokeStyle=pen.fillStyle='#ffdf93';pen.lineWidth=3
+ for(let chain of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[17,0]]){
+ pen.beginPath();for(let i of chain){let x=l[i].x*W,y=l[i].y*H;pen.lineTo(x,y);pen.fillRect(x-3,y-3,6,6)}pen.stroke()
+ }
+ let palm=max(.001,D(9)),pin=D(4,8)/palm,avg=0
+ ;[8,12,16,20].forEach((i,k)=>{let ratio=D(i)/D(i-2);avg+=D(i)/palm/4;if(ratio>G.extend)digits[k]=1;else if(ratio<G.curl)digits[k]=0})
+ let bits=digits.join(''),x=1-l[8].x,y=l[8].y
+ $('dot').hidden=false;$('dot').style.left=x*w+'px';$('dot').style.top=y*h+'px'
+ let type=bits==='0000'&&avg<G.fist?'握拳':pin<(grab?G.exit:G.enter)&&digits[1]&&digits[2]?'捏合':bits==='1111'&&avg>G.palm?'张掌':({'1110':'3','1100':'2','1000':'1'})[bits]||'跟随'
+ stats='掌长 '+palm.toFixed(3)+' 手指 '+bits+' 捏合 '+pin.toFixed(2)
+ $('fold').textContent=type+($('pip').classList.contains('fold')?' ＋':' −')
+ if(type===pose)held++;else{pose=type;held=1}
+ if(now>deadline)nextDigit=3
+ if(grab&&(pin>G.exit||type==='握拳')){$('light').close();grab=false}
+ let a=1-l[9].x,b=l[9].y
+ if(handPos&&!grab){
+ let dx=(a-handPos.a)*.35,dy=(b-handPos.b)*.35,dz=(palm-handPos.palm)*.2
+ if(Math.abs(dx)>G.move*.35){Y+=dx*3.2;handPos.a+=dx}
+ if(Math.abs(dy)>G.move*.35){P=clamp(P+dy*1.8,-.74,.74);handPos.b+=dy}
+ if(Math.abs(dz)>G.zoom*.2){Z=clamp(Z+dz*2.2,.55,2.1);handPos.palm+=dz}
+ }else handPos={a,b,palm}
+ if(time-show<9||countdownTimer||document.querySelector('dialog[open]:not(#light)'))return
+ if(held>=G.hold&&now>modeAt&&(type==='张掌'||type==='握拳')){
+ if(type==='握拳')$('light').close()
+ let to=Number(type==='张掌');if(mode!==to){change(to);modeAt=now+G.modeLock}
+ nextDigit=3
+ }
+ if(held>=G.count&&type==='捏合'&&!grab&&now>pinchAt){nearest(x*w,y*h);grab=true;pinchAt=now+G.pinchLock;nextDigit=3}
+ if(held===G.count&&now>lock&&Number(type)===nextDigit){
+ countText=sample(type);countTime=time;tone(16-nextDigit);deadline=now+G.step
+ if(--nextDigit===0){nextDigit=3;countdownTimer=setTimeout(()=>{countdownTimer=null;if(active)fire()},650)}
+ }
+}
+function scan(now){
+ if(!active||now-lastScan<CONFIG.tiers[tier][5]||video.currentTime===lastVideo||video.readyState<2)return
+ lastScan=now;lastVideo=video.currentTime;pen.clearRect(0,0,bones.width,bones.height)
+ try{let l=tracker.detectForVideo(video,now).landmarks[0]
+ if(l){missing=0;recognize(l,now)}else{held=0;if(++missing>4){resetHand();$('fold').textContent='等待手势'}}
+ }catch(e){console.warn(e);stop();toast('识别已暂停，可重新开启手势')}
+}
+let last=0,frames=0,stamp=0,fps=60,slow=0
+function loop(now){
+ requestAnimationFrame(loop)
+ let dt=min(.05,(now-last)/1000);last=now;time+=dt
+ if(palette.some((v,i)=>v!==target[i]))tint()
+ scan(now)
+ if(auto&&!handPos&&!fingers.size)Y+=dt*.105
+ let alpha=1-exp(-dt*9)
+ yaw+=(Y-yaw)*alpha;pitch+=(P-pitch)*alpha;zoom+=(Z-zoom)*alpha;morph+=(mode-morph)*(1-exp(-dt*3.5))
+ let age=time-start;scale=unit*zoom*(.82+.18*smooth(age/3))
+ let [n,,snowCount]=CONFIG.tiers[tier]
+ sky(snowCount);fx.clearRect(0,0,w,h)
+ try{world(n+180,age)}catch(e){console.warn(e);fallback('3D 渲染中断')}
+ layout();effects()
+ frames++
+ if(now-stamp>=1000){
+ fps=Math.round(frames*1000/(now-stamp));frames=0;stamp=now
+ slow=fps<28&&!document.hidden?slow+1:0
+ if(slow>=3&&tier){tier--;resize();slow=0;toast('检测到画面略卡，已降低画质')}
+ $('debug').textContent=fps+' FPS · '+(frame3D?'WebGL':'Canvas')+' · '+$('quality').value+'\n'+stats
+ }
+}
+requestAnimationFrame(loop);engine()
+</script></html>
